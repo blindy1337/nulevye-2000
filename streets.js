@@ -108,9 +108,10 @@ function startStreets(parent){
    return [p.x+(q.x-p.x)*ratio,p.y+(q.y-p.y)*ratio,Math.atan2(q.y-p.y,q.x-p.x)]
   }}
  }
- function walk(points,outfit,speed,phase,scale=1,bag=false,pack=false){
+ function walk(points,outfit,speed,phase,scale=1,bag=false,pack=false,since=0){
   const path=track(points),s=sprite(28,30,'walker');
   Object.assign(s,{outfit,bag,pack});actors.push(t=>{
+   if(current<since){s.canvas.hidden=true;return}
    let duration=path.length/speed+1,cycle=2*(duration+1.7),time=(t+phase*cycle)%cycle;
    const reverse=time>cycle/2;time%=cycle/2;
    const p=Math.min(duration,time),ease=p<1?p*p/2:p>duration-1?duration-1-(duration-p)**2/2:p-.5;
@@ -127,6 +128,9 @@ function startStreets(parent){
    return on
  }
  const windowOffset={x:0,y:0};
+ walk([[745,1070],[744,1187],[750,1196],[848,1196],[848,1155]],3,12,.22,1,true,false,1);
+ walk([[1187,1156],[1309,1154],[1435,1157]],5,11,.53,1,false,true,2);
+ walk([[1405,1142],[1361,1160],[1190,1161],[1162,1143]],0,12,.07,.96,true,false,2);
  // School gates, garages, clinic, kiosk and routes around individual courtyards.
  walk([[384,153],[388,189],[371,215],[374,238]],1,12,.21,.88,false,true);
  walk([[354,234],[365,203],[366,166]],4,11,.3,.83,false,true);

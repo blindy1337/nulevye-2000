@@ -81,6 +81,7 @@ function updateEpisode(n,move=true){
  $('#ep').innerHTML='Серия 0'+(n+1)+' <span>⌄</span>';
  $('#episodes').children&&Array.from($('#episodes').children).forEach((b,i)=>b.setAttribute('aria-pressed',i===n));
  $('#episodes').hidden=true;$('#ep').setAttribute('aria-expanded','false');
+ refreshDistrict(n);
  if(move){selectLayer(0);hint('0'+(n+1)+' · '+s.title)}
 }
 function initStory(){

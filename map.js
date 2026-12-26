@@ -1,6 +1,16 @@
 'use strict';
 const $=s=>document.querySelector(s),stage=$('#stage'),world=$('#world'),markers=$('#markers'),panel=$('#panel'),content=$('#content'),veil=$('#veil'),intro=$('#cinema');
 const icons={
+ district:'M2 21h20M4 21V8h6v13m0-17h9v17M7 12v1m0 3v1m6-9h3m-3 4h3m-3 4h3',
+ door:'M3 21h18M5 21V3h14v18M5 3l10 3v15m-3-8v1',
+ chart:'M3 3v18h18M6 15l5-6 4 3 6-8',
+ back:'M20 12H4m6-6-6 6 6 6',
+ speaker:'M3 9v6h5l5 4V5L8 9H3m13 0q3 3 0 6m3-9q6 6 0 12',
+ snow:'M12 2v20M3 7l18 10M3 17 21 7M9 4l3 3 3-3M9 20l3-3 3 3M4 10l3-1V6m10 12v-3l3-1M4 14l3 1v3m10-12v3l3 1',
+ fog:'M3 6h18M6 10h13M2 14h13m3 0h4M5 18h15',
+ wet:'M5 14a4.5 4.5 0 0 1 1-9 6 6 0 0 1 11 2 4 4 0 0 1 2 8M9 13l-2 5m7-5-3 8m7-4-1 3',
+ moon:'M20 15A9 9 0 0 1 9 3a9 9 0 1 0 11 12Z',
+ sun:'M17 12a5 5 0 1 0-10 0 5 5 0 1 0 10 0M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5',
  search:'M20 20l-4.5-4.5 M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0',
  cup:'M7 3h10v6a5 5 0 0 1-10 0Z M7 5H3v2q0 5 5 5m9-7h4v2q0 5-5 5m-4 2v5m-4 2h8m-6-1h4',
  aim:'M20 12a8 8 0 1 1-16 0 8 8 0 0 1 16 0 M12 1v5m0 12v5M1 12h5m12 0h5 M14 12a2 2 0 1 1-4 0 2 2 0 1 1 4 0',
@@ -63,7 +73,7 @@ function bound(c){
  let padX= Math.max(0,(W-1536*c.k)/2),padY=Math.max(0,(H-1024*c.k)/2);
  const rim=Math.min(200,W*.17);
  c.x=padX>.1?padX:clamp(c.x,W-1536*c.k-rim,rim);
- c.y=padY>.1?padY:clamp(c.y,H-1024*c.k-H*.18,H*.18);return c
+ c.y=clamp(c.y,Math.min(padY,H-districtHeight()*c.k-H*.18),Math.max(padY,H*.18));return c
 }
 function assign(c){x=c.x;y=c.y;k=c.k;paint()}
 function go(c,ms=550,unbounded=false){
@@ -77,7 +87,7 @@ function paint(){
  const detail=k/base>1.28,seen=[],allVisible=layer===0;
  for(const o of all){
  let b=o.b,hero=o.id!=null,px=x+k*o.x,py=y+k*o.y;
- let visible=o.available!==false&&(allVisible?(initial.includes(o)||detail&&o.group!=='Дома'):o.group===groups[layer])&&px>-50&&px<W+50&&py>-50&&py<H+90;
+ let visible=o.available!==false&&(allVisible?(initial.includes(o)||o.south||detail&&o.group!=='Дома'):o.group===groups[layer])&&px>-50&&px<W+50&&py>-50&&py<H+90;
  if(visible&&!hero&&allVisible&&k<base*.62)visible=false; if(visible&&!hero&&allVisible){
    if(seen.some(p=>Math.abs(p[0]-px)<(o.icon==='key'?73:49)&&Math.abs(p[1]-py)<(p[2]?65:39)))visible=false;
  }
@@ -88,7 +98,17 @@ function paint(){
  const upperRight=px>W-(small?145:305),upperLeft=px<(small?176:248);
  if(hero){
    sy=Math.max(sy,py+22);
-   if(py>-8&&py<H+30)sy=clamp(sy,(upperRight||upperLeft)?(small?210:192):small?205:112,H-(small?86:102));
+   if(py>-8&&py<H+30){
+    const mini=H<=550&&!small;
+    sy=clamp(sy,mini?143:(upperRight||upperLeft)?(small?210:192):small?205:112,H-(small?86:102));
+    for(const [u,v,isHero] of seen){
+     if(!isHero||Math.abs(u-px)>74||Math.abs(sy-36-v)>79)continue;
+     const below=v+36+(mini?77:89);
+     if(below<=H-72)sy=below;
+     else if(v-53>156)sy=v-53;
+     else px+=px>W/2?-77:77;
+    }
+   }
  }
  if(!hero&&(upperRight||upperLeft)&&py<(small?94:115)&&py>0)sy=small?100:129;
  if(!hero&&py>H-92&&py<H+10&&Math.abs(px-W/2)<Math.min(W/2,385))sy=H-115;
@@ -149,26 +169,30 @@ function up(e){
 window.addEventListener('pointerup',up);window.addEventListener('pointercancel',up);
 stage.addEventListener('wheel',e=>{e.preventDefault();zoom(Math.exp(-clamp(e.deltaY,-140,140)*.00175),e.clientX,e.clientY,0)},{passive:false});
 function show(html,c=null){
+ panel.classList.remove('wide','roomView');
  if(panel.hidden){focusBefore=document.activeElement;cameraBefore={x,y,k};panel.hidden=false;veil.hidden=false;stage.inert=true;$('#ui').inert=true}
  content.innerHTML=html;panel.scrollTop=0;
  content.querySelectorAll('[data-id]').forEach(b=>b.onclick=()=>openCard(all[+b.dataset.id]));
  $('#close').focus({preventScroll:true});
- if(c){const v=clamp(k,base*1.52,base*2.4);go({k:v,x:Math.min(35,(small?W/2:(W-panel.offsetWidth)/2)-v*c.x),y:clamp((small?Math.max(107,(H-panel.offsetHeight)*.5+13):H*.5)-v*c.y,(small?H-panel.offsetHeight:H)-1024*v-30,32)},530,true)}
+ if(c){const v=clamp(k,base*1.52,base*2.4);go({k:v,x:Math.min(35,(small?W/2:(W-panel.offsetWidth)/2)-v*c.x),y:clamp((small?Math.max(107,(H-panel.offsetHeight)*.5+13):H*.5)-v*c.y,(small?H-panel.offsetHeight:H)-districtHeight()*v-30,32)},530,true)}
 }
 function closePanel(stay=false){if(panel.hidden)return;panel.hidden=true;veil.hidden=true;stage.inert=false;$('#ui').inert=false;if(!stay&&cameraBefore)go(cameraBefore);if(focusBefore)focusBefore.focus({preventScroll:true})}
 $('#close').onclick=veil.onclick=()=>closePanel();
 function row(o,rank=''){return '<button class="row" data-id="'+o.index+'">'+(rank?'<span class="rank">'+rank+'</span>':'')+(o.color?face(o):icon(o.icon))+'<span>'+o.name+(rank?'':'<small>'+(o.job||o.group)+'</small>')+'</span>'+(o.color?'<span class="end">'+money(o.money)+'</span>':'')+'</button>'}
 function openCard(o){
- let html='<div style="--c:'+(o.color||'#ffca70')+'"><div class="kicker">'+(o.color?('После '+(current+1)+'-й серии'):o.group+(o.extra?' · Прототип':''))+'</div>';
+ let html='<div style="--c:'+(o.color||'#ffca70')+'"><div class="kicker">'+(o.color?('После '+(current+1)+'-й серии'):o.group+(o.south?' · Вымышленное место':o.extra?' · Прототип':''))+'</div>';
  if(o.color){
   let pl=locations.find(p=>p.name===o.place);
   html+='<div class="mini">'+face(o)+'<div><h1 id="caption">'+o.name+'</h1><p>'+o.job+'</p></div></div><div class="stat"><div class="sub">Общий баланс</div><div class="big">'+money(o.money)+'</div></div><h2>Достижения</h2><ul>'+o.ach.map(v=>'<li>'+icon('check')+v+'</li>').join('')+'</ul><h2>На карте</h2>'+row(pl);
  }else{
   html+='<h1 id="caption">'+o.name+'</h1>'+(o.job?'<div class="sub">'+o.job+'</div>':'')+'<p>'+o.desc+'</p>';
+  if(roomFor(o))html+='<button id="enter" class="go primary">'+icon('door')+'Войти внутрь</button>';
   if(o.price)html+='<div class="stat"><div class="sub">'+o.rate+'</div><div class="big">'+o.price+'</div><div class="sub">Условная цена для прототипа</div></div>';
   if(o.ids?.length)html+='<h2>'+(o.group==='Конкуренты'?'С кем конкурирует':'Герои')+'</h2>'+o.ids.map(i=>row(people[i])).join('');
  }
  show(html+'<button class="go" id="locate">'+icon('aim')+'Показать на карте</button></div>',o);
+ if(o.color)heroLinks(o);
+ if($('#enter'))$('#enter').onclick=()=>enterRoom(o);
  $('#locate').onclick=()=>{
    closePanel(true);layer=groups.indexOf(o.group);buttons.forEach((b,i)=>b.setAttribute('aria-pressed',i===layer));
    let v=Math.max(k,base*1.6);go({x:W/2-o.x*v,y:H/2-o.y*v,k:v});
@@ -176,10 +200,7 @@ function openCard(o){
  }
 }
 function listPanel(name,list){show('<div class="kicker">Карта района</div><h1 id="caption">'+name+'</h1><div id="matches">'+list.map(o=>row(o)).join('')+'</div><button class="go" id="backmap">'+icon('map')+'К карте</button>');$('#backmap').onclick=()=>closePanel()}
-$('#score').onclick=()=>{
- const sorted=people.slice().sort((a,b)=>b.money-a.money);
- show('<div class="kicker">'+'После '+(current+1)+'-й серии'+'</div><h1 id="caption">Общий зачёт</h1><p>Кто первым заработает миллион?</p>'+sorted.map(o=>row(o,sorted.findIndex(j=>j.money===o.money)+1)).join('')+'<div class="stat"><div class="sub">У шестерых вместе</div><div class="big">'+money(people.reduce((a,b)=>a+b.money,0))+'</div></div>')
-};
+$('#score').onclick=standings;
 $('#search').onclick=()=>{
  show('<div class="kicker">Москва · 2000</div><h1 id="caption">Поиск по району</h1><input id="query" type="search" placeholder="Герой, место или магазин" aria-label="Поиск по району"><div id="matches"></div>');
  let q=$('#query'),norm=v=>v.toLowerCase().replaceAll('ё','е');
@@ -206,7 +227,7 @@ document.addEventListener('keydown',e=>{
  if(!panel.hidden){
  if(e.key==='Escape')closePanel();
  if(e.key==='Tab'){
- const items=panel.querySelectorAll('button,input'),first=items[0],last=items[items.length-1];
+ const items=panel.querySelectorAll('button:not(:disabled),input,select'),first=items[0],last=items[items.length-1];
  if(e.shiftKey&&document.activeElement===first){last.focus();e.preventDefault()}else if(!e.shiftKey&&document.activeElement===last){first.focus();e.preventDefault()}
  }return}
  const d={ArrowUp:[0,92],ArrowDown:[0,-92],ArrowRight:[-92,0],ArrowLeft:[92,0]}[e.key];
@@ -214,4 +235,4 @@ document.addEventListener('keydown',e=>{
  if(e.key==='+'||e.key==='=')zoom(1.3);if(e.key==='-')zoom(.77);if(e.key==='0')fit();if(e.key==='/'){e.preventDefault();$('#search').click()}
 });
 window.addEventListener('resize',()=>{if(!panel.hidden&&document.activeElement===$('#query')&&W===stage.clientWidth)return;size();if(flight)endFly();if(mode==='tour'){tourStop(step);return}fit(0);if(!panel.hidden)cameraBefore=frame()});
-initStory();size();fit(0);if($('#ground').complete)fly();else $('#ground').onload=fly;
+initStory();size();fit(0);initAtmosphere();if($('#ground').complete)fly();else $('#ground').onload=fly;
