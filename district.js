@@ -28,8 +28,29 @@ const series=[
  [12,'Вечером друзья открыли тетрадку. С 1 620 ₽ Петя вышел на первое место, опередив Сеню на 1 240 ₽.']
  ]}
 ];
+series.push({title:'Списано',cash:[380,540,640,1720,60,120],places:[6,2,3,14,13,15],route:[
+ [14,'Зрители отправили Петю в старые офисы. За три дня ему отказали четырнадцать раз. В пятнадцатом офисе как раз паковали коробки.'],
+ [14,'«Да я тебе пятьсот заплачу!» Петя забрал восемь системников, отдал 400 ₽ за «Газель» и остался в плюсе на сотню.'],
+ [3,'Владик предложил Сане разборные ворота за 300 ₽. «Мы вообще-то друзья!» — «Поэтому триста. Остальным четыреста». Ворота купил соседний двор.'],
+ [2,'В лиге Сани теперь восемь команд. Физрук пустил их в школьный спортзал за половину выручки. Сане досталось 200 ₽.'],
+ [15,'Миша собрал 60 подписей за восстановление площадки. В управе ему впервые пожали руку и пригласили на собрание жителей.'],
+ [13,'Лёша купил две пары подержанных костылей. Наутро потекли сосульки. Никогда ещё он так не ждал гололёда.'],
+ [6,'Сеня узнал, что в клубе продают копии его программы. Для новой версии ему нужен свой компьютер.'],
+ [12,'Петя запросил тысячу. «Ты их бесплатно получил!» — «А собирал их кто?» Сеня хлопнул дверью.'],
+ [12,'В субботу Петя собрал три рабочих компьютера. Он уже рассчитывал на 4 500 ₽, но дядя Коля купил их в другом месте.'],
+ [6,'Через пять минут у Сени зазвонил телефон. «Сень… А тебе компьютер ещё нужен?»']
+]});
+const weekPlaces={
+ 2:'В лиге восемь команд. Саня договорился с физруком о тренировках в школьном спортзале за половину выручки.',
+ 3:'Владик отмерил доски рулеткой и сделал разборные ворота. Саня отказался их покупать, и Владик продал их соседнему двору.',
+ 6:'Владелец клуба продаёт копии таймера дешевле автора. Сеня хочет сделать новую версию и просит у Пети компьютер.',
+ 7:'Началась оттепель. Миша собрал 60 подписей за восстановление площадки и отнёс их в управу.',
+ 8:'У входа тает снег. Лёша только что купил для проката две пары костылей.',
+ 12:'Дядя Коля нашёл компьютеры дешевле. Три собранных системника остались у Пети. Через пять минут он набрал номер Сени.',
+ 13:'Лёша вложил 70 ₽ в две пары подержанных костылей. На следующий день ударила оттепель. На руках осталось 60 ₽.'
+};
 const initialLocations=locations.map(o=>({...o})),achievements=people.map(o=>o.ach),positions=people.map(o=>[o.x,o.y]);
-let current=2,mode='',step=0;
+let current=series.length-1,mode='',step=0;
 const objects=[
  ['Тетрадка','Ищи у квартиры, где друзья проводят подсчёт.',413,856,'#496891','M4 2H20V22H4Z','M7 2V22M10 7H17M10 10H17'],
  ['Футбольный мяч','Осмотри скамейки рядом с полем.',824,639,'#fdf4dc','M22 12A10 10 0 1 1 2 12A10 10 0 1 1 22 12','M12 7L17 11L15 16H9L7 11Z M12 7V2M17 11L21 9M7 11L3 9M9 16L6 20M15 16L18 20'],
@@ -61,7 +82,8 @@ function landscape(){
 }
 function updateEpisode(n,move=true){
  current=n;const s=series[n];let field=$('#field');field.hidden=n!==0;
- locations.forEach((o,i)=>{Object.assign(o,initialLocations[i]);o.available=(i!==5&&i!==2)||n===2;if(n<2&&i===3)o.available=n===1;
+ locations.forEach((o,i)=>{Object.assign(o,initialLocations[i]);o.available=i>=14?n>=3:(i!==5&&i!==2)||n>=2;if(n<2&&i===3)o.available=n===1;
+ if(n===3){if(weekPlaces[i])o.desc=weekPlaces[i];if(i===12)o.ids=[3,0];if(i===7)o.ids=[5,1,2,4];}
  if(n===0&&i===7)o.name='Футбольное поле';
  if(n<2){
   if(i===12)o.desc='За этим столом шестеро друзей встретили 2000 год. Здесь они сверяют заработки и хранят тетрадь.';
@@ -77,7 +99,8 @@ function updateEpisode(n,move=true){
  people.forEach((o,i)=>{o.money=s.cash[i];o.ach=achievements[i].slice(0,n+1);o.place=locations[s.places[i]].name;[o.x,o.y]=positions[i]});
  if(n===0){Object.assign(people[2],{x:198,y:191});Object.assign(people[5],{x:213,y:900})}
  if(n===1){Object.assign(people[3],{x:330,y:540,place:locations[6].name});Object.assign(people[1],{x:180,y:555,place:locations[6].name})}
- if(n===2)Object.assign(people[1],{x:586,y:154,place:locations[2].name});
+ if(n>=2)Object.assign(people[1],{x:586,y:154,place:locations[2].name});
+ if(n===3){Object.assign(people[3],{x:539,y:1153});Object.assign(people[5],{x:296,y:1166});Object.assign(people[4],{x:1190,y:566});}
  $('#ep').innerHTML='Серия 0'+(n+1)+' <span>⌄</span>';
  $('#episodes').children&&Array.from($('#episodes').children).forEach((b,i)=>b.setAttribute('aria-pressed',i===n));
  $('#episodes').hidden=true;$('#ep').setAttribute('aria-expanded','false');
@@ -104,7 +127,7 @@ function initStory(){
  $('#count').textContent=got.size+'/6';huntUI('Найдено · '+name);
  };$('#finds').append(el)
  });
- updateEpisode(2,false)
+ updateEpisode(series.length-1,false)
 }
 function startMode(which){
  mode=which;document.body.dataset.mode=mode;$('#tour').hidden=mode!=='tour';$('#hunt').hidden=mode!=='hunt';

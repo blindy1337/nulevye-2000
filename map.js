@@ -161,7 +161,7 @@ function up(e){
  stage.classList.remove('drag');
  if(e.type==='pointerup'&&!moved&&!e.target.closest('button')){
  let u=(e.clientX-x)/k,v=(e.clientY-y)/k;
- const near=(layer?all.filter(o=>o.group===groups[layer]):[...locations,...extras,...homes]).filter(o=>Math.abs(o.x-u)<(o.group==='Дома'?71:45)&&Math.abs(o.y-v)<40).sort((a,b)=>Math.hypot(a.x-u,a.y-v)-Math.hypot(b.x-u,b.y-v))[0];
+ const near=(layer?all.filter(o=>o.group===groups[layer]):[...locations,...extras,...homes,...south]).filter(o=>o.available!==false&&Math.abs(o.x-u)<(o.group==='Дома'?71:45)&&Math.abs(o.y-v)<40).sort((a,b)=>Math.hypot(a.x-u,a.y-v)-Math.hypot(b.x-u,b.y-v))[0];
  if(!mode&&near&&near.available!==false)openCard(near);else if(Date.now()-lastTap<350)zoom(1.6,e.clientX,e.clientY);lastTap=Date.now();
  }
  setTimeout(()=>moved=false,50)

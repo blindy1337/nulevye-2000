@@ -8,7 +8,7 @@
 #south,#signs,#nightLights{position:absolute;pointer-events:none;inset:0}
 #south{top:1024px;bottom:auto;height:250px;mask-image:linear-gradient(#000 0 78%,transparent 100%)}
 #nightLights:before{content:"";position:absolute;inset:-235% -110%;background:linear-gradient(120deg,#162951,#111a39 60%,#252037);opacity:.55}
-[data-chapter="0"] .block1,body:not([data-chapter="2"]) .block2{display:none!important}
+[data-chapter="0"] .block1,body:is([data-chapter="0"],[data-chapter="1"]) .block2{display:none!important}
 #life{overflow:visible}
 #panel #close{position:sticky;top:0;float:right;margin:-7px -7px -36px 0;background:#373541;box-shadow:0 0 0 2px #25242d}
 #nightLights i{display:block;position:absolute;pointer-events:none}
@@ -36,6 +36,9 @@ body:not([data-weather=wet]) .ripple{display:none}
 #panel .return svg{width:17px}
 #panel .timeline,.objects{display:flex;gap:6px;margin:17px 0}
 .timeline button,.objects button{flex:1}
+#panel .timeline{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+#panel .timeline button{min-width:0;padding-inline:2px;font-size:13px;line-height:1.2}
+@media(max-width:375px){#panel .timeline{grid-template-columns:repeat(2,minmax(0,1fr))}#panel .timeline button{min-height:36px}}
 .event{display:flex;gap:12px;align-items:center;text-align:left;font-size:14px;padding:12px 6px;border-radius:14px;color:#d1cfda;width:100%}
 .event i{display:grid;place-items:center;border-radius:14px;background:#ffca7014;color:var(--amber);width:40px;height:44px;flex-shrink:0}
 .event b{font-size:16px;display:block;color:white;margin-bottom:3px}
